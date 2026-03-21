@@ -3,6 +3,9 @@ package yuuria.stackupper.configlibrary;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.tree.ParseTreeWalker;
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.lang3.SystemUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import yuuria.stackupper.configlibrary.ast.Listener;
@@ -10,6 +13,7 @@ import yuuria.stackupper.language.StackUpperLexer;
 import yuuria.stackupper.language.StackUpperParser;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
 
@@ -19,14 +23,28 @@ public class ConfigLibrary {
     {
         logger.info("checking file {}", file.getAbsolutePath());
         if (file.isDirectory()) {
-            for (File file1 : Objects.requireNonNull(file.listFiles((t, d) ->  d.endsWith(".su") || d.endsWith(".stackupper") ))) {
-                logger.info("File added: {}", file1.getAbsolutePath());
-                Constant.FilesArray.add(file1);
+            for (File file1 : Objects.requireNonNull(file.listFiles())) {
+                String loweredCaseFileName = file1.getName().toLowerCase();
+                if (!isValidStackUpperFile(file1) && isEndingAsTXT(loweredCaseFileName)) {
+                    String baseName = FilenameUtils.removeExtension(file1.getName());
+                    File fixedFile = new File(file1.getParent(), baseName);
+
+                    try {
+                        FileUtils.moveFile(file1, fixedFile);
+                        file1 = fixedFile;
+                    } catch (IOException e) {
+                        logger.error("Unable to rename file from {} to {}\nError Message: {}", file1.getName(), baseName, e.getMessage());
+                    }
+                }
+
+                if (isValidStackUpperFile(file1)) {
+                    logger.info("File added: {}", file1.getAbsolutePath());
+                    Constant.FilesArray.add(file1);
+                }
             }
-            return;
         }
 
-        if (file.getName().endsWith(".su") || file.getName().endsWith(".stackupper")) {
+        if (isValidStackUpperFile(file)) {
             logger.info("File added: {}", file.getAbsolutePath());
             Constant.FilesArray.add(file);
         }
@@ -62,7 +80,7 @@ public class ConfigLibrary {
     {
         if (!Constant.ItemCollection.isEmpty()) Constant.ItemCollection.clear();
         if (Constant.FilesArray.isEmpty()) {
-            logger.error("FilsArray is empty");
+            logger.error("FilesArray is empty");
             return;
         }
         for (File file : Constant.FilesArray) {
@@ -70,4 +88,14 @@ public class ConfigLibrary {
         }
     }
 
+    private static boolean isEndingAsTXT(String name)
+    {
+        return name.endsWith(".su.txt") || name.endsWith(".stackupper.txt");
+    }
+
+    private static boolean isValidStackUpperFile(File file)
+    {
+        String lowercasedName = file.getName().toLowerCase();
+        return lowercasedName.endsWith(".su") || lowercasedName.endsWith(".stackupper");
+    }
 }
