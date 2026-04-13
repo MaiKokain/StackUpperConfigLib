@@ -5,7 +5,6 @@ import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.tree.ParseTreeWalker;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang3.SystemUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import yuuria.stackupper.configlibrary.ast.Listener;
@@ -86,6 +85,18 @@ public class ConfigLibrary {
         for (File file : Constant.FilesArray) {
             Compile(file);
         }
+    }
+    public static void Start(Runnable onComplete)
+    {
+        if (!Constant.ItemCollection.isEmpty()) Constant.ItemCollection.clear();
+        if (Constant.FilesArray.isEmpty()) {
+            logger.error("FilesArray is empty");
+            return;
+        }
+        for (File file : Constant.FilesArray) {
+            Compile(file);
+        }
+        onComplete.run();
     }
 
     private static boolean isEndingAsTXT(String name)

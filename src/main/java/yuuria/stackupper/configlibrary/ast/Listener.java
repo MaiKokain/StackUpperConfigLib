@@ -26,6 +26,7 @@ public class Listener extends StackUpperBaseListener {
             }
             Constant.UnprocessedCollection.clear();
         }
+
     }
 
     @Override

@@ -12,8 +12,8 @@ import yuuria.stackupper.configlibrary.ast.CompareOperator;
 import java.util.regex.Pattern;
 
 public class Property {
-    public String modId = "";
-    public String itemId = "";
+    public String modId;
+    public String itemId;
     public AssignOperator assignOperator;
     public Number assignedBy;
     public ItemStack itemStack;
@@ -39,7 +39,7 @@ public class Property {
     @Override
     public String toString()
     {
-        return String.format("Property{modId=%s, itemId=%s, itemStack=%s }", modId, itemId, itemStack.toString());
+        return String.format("Property{modId=%s, itemId=%s, itemStack=%s, original_stack_size=%s }", this.modId, this.itemId, itemStack.toString(), this.origStackSize);
     }
 
     public static class RegexProperty {
